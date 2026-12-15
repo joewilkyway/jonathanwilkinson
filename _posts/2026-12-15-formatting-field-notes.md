@@ -74,6 +74,9 @@ Task lists and strikethrough are GitHub-Flavored Markdown features:
 - [ ] Show an incomplete item.
 
 ## Tables {#tables}
+### More headings
+#### Even more headings
+##### So many!
 
 Tables are useful when the reader needs to compare values, not for long prose.
 This sample also tests alignment and narrow-screen overflow.

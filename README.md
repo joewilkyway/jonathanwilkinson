@@ -1,8 +1,19 @@
 # Electronic engineering portfolio
 
-This site is published by GitHub Pages from the `main` branch. GitHub Pages uses
-Jekyll to turn Markdown files into blog posts; no HTML is needed to write them.
-Changes committed to `main` are published after the Pages build completes.
+This site uses Jekyll to turn Markdown files into blog posts; no HTML is needed
+to write them. Its GitHub Actions workflow builds and publishes changes from
+`main`, including generated social sharing images.
+
+### One-time GitHub Pages setup
+
+1. Commit and push the workflow and site changes to `main`.
+2. On GitHub, open the repository's **Settings > Pages**. Under **Build and
+   deployment > Source**, select **GitHub Actions**.
+3. Open the **Actions** tab and check **Build and deploy Pages**. If the first
+   run failed before the source was changed, select **Run workflow** to run it
+   again. The existing site stays online until a new deployment succeeds.
+
+The workflow must succeed before generated sharing images are available.
 
 ## Write a post
 
@@ -103,14 +114,31 @@ math can set `math: true` in their front matter to load MathJax.
 ### Search and sharing previews
 
 The homepage, Journals page and posts include search descriptions and social
-sharing metadata. A post uses its `description:` and `image:` for its preview.
-If there is no description, its opening excerpt is used; if there is no image,
-the site-wide image in `_config.yml` is used. To choose a different image just
-for sharing, add `social_image: /images/my-share-image.jpg` to the post's front
-matter. Change `social_image:` in `_config.yml` to replace the site-wide image.
-Use a public image you have permission to share. Sharing platforms may crop
-images or cache old previews; after publishing, check a URL with
+sharing metadata. When GitHub Actions publishes the site, it creates a
+notebook-style sharing image for each post using its title, `description:` and
+`image:`. Without a description it uses the opening excerpt; without an image
+it uses the site-wide image in `_config.yml`. Long text may be shortened to fit.
+
+To use your own finished sharing image instead, add
+`social_image: /images/my-share-image.jpg` to the post's front matter. The
+homepage and Journals page use the `social_image:` in `_config.yml`. Use public
+images you have permission to share. Platforms may crop images or cache old
+previews; after publishing, check a URL with
 [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
+
+For an optional local check of the generated images, install Node.js 22, then
+run:
+
+```sh
+npm ci
+npx playwright install chromium
+BUNDLE_PATH=vendor/bundle bundle exec jekyll build --config _config.yml,_config-social.yml --unpublished
+npm run generate-social-previews
+```
+
+The PNGs are in `_site/social-previews/posts/`. The regular local preview and
+the previous branch-based publishing method continue to use ordinary photos
+for sharing until the GitHub Actions workflow is enabled.
 
 The site also generates `sitemap.xml` from published pages and posts. To connect
 it to Google Search Console after publishing:

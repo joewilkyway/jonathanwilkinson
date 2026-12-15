@@ -1,0 +1,11 @@
+html, body.social-preview-body { width: 1200px; max-width: none; margin: 0; padding: 0; background: #f6f1e7; }
+body.social-preview-body::before { display: none; }
+.social-preview { position: relative; box-sizing: border-box; width: 1200px; height: 630px; overflow: hidden; background: repeating-linear-gradient(180deg, transparent 0, transparent 35px, rgba(98,132,165,.16) 35px, rgba(98,132,165,.16) 36px), url("images/paper-texture.webp?v=2") 0 0 / 1536px 1536px; }
+.social-preview-paper { position: absolute; inset: 45px 55px; display: flex; align-items: stretch; gap: 38px; box-sizing: border-box; padding: 35px; transform: rotate(-1deg); }
+.social-preview-paper::before { z-index: 1; width: 150px; height: 38px; top: -19px; }
+.social-preview-image { width: 48%; min-width: 0; height: 100%; object-fit: cover; background: #f6f1e7; border: 8px solid #fffdf6; box-shadow: 2px 4px 8px rgba(75,64,59,.18); }
+.social-preview-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; }
+.social-preview-label { margin: 0 0 14px; color: #765a8b; font: 700 34px/1 var(--hand); }
+.social-preview-copy h1 { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: 0 0 18px; color: #38385e; font: 700 60px/1.05 var(--hand); }
+.social-preview-description { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; margin: 0; color: #555b70; font: 400 24px/1.4 "DM Sans", sans-serif; }
+.social-preview-signature { margin: 28px 0 0; color: #765a8b; font: 700 25px/1.2 var(--hand); }

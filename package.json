@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "generate-social-previews": "node scripts/generate-social-previews.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

@@ -4,7 +4,19 @@
   {%- capture seo_title -%}{{ page.title }} | Jonathan Wilkinson{%- endcapture -%}
 {%- endif -%}
 {%- assign seo_description = page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace -%}
-{%- assign seo_image = page.social_image | default: page.image | default: site.social_image -%}
+{%- if page.social_image -%}
+  {%- assign seo_image = page.social_image -%}
+{%- elsif site.generate_social_previews and page.layout == "post" -%}
+  {%- assign last_character = page.url | slice: -1, 1 -%}
+  {%- if last_character == "/" -%}
+    {%- assign seo_image = page.url | prepend: "/social-previews" | append: "preview.png" -%}
+  {%- else -%}
+    {%- assign seo_image = page.url | prepend: "/social-previews" | append: ".png" -%}
+  {%- endif -%}
+  {%- capture seo_image -%}{{ seo_image }}?v={{ site.time | date: "%s" }}{%- endcapture -%}
+{%- else -%}
+  {%- assign seo_image = page.image | default: site.social_image -%}
+{%- endif -%}
 {%- assign seo_url = page.url | absolute_url -%}
 <title>{{ seo_title | escape }}</title>
 <meta name="description" content="{{ seo_description | escape }}">

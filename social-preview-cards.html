@@ -1,0 +1,32 @@
+---
+layout: null
+permalink: /social-preview-cards.html
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="social-preview.css">
+</head>
+<body class="social-preview-body">
+  {% for post in site.posts %}
+    {% unless post.social_image %}
+      {% assign preview_image = post.image | default: site.social_image %}
+  <article class="social-preview" data-post-url="{{ post.url | escape }}">
+    <div class="sketch-paper social-preview-paper">
+      <img class="social-preview-image" src="{% if preview_image contains '://' %}{{ preview_image | escape }}{% else %}{{ preview_image | remove_first: '/' | escape }}{% endif %}" alt="">
+      <div class="social-preview-copy">
+        <p class="social-preview-label">from the notebook</p>
+        <h1>{{ post.title | escape }}</h1>
+        <p class="social-preview-description">{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | escape }}</p>
+        <p class="social-preview-signature">Jonathan Wilkinson · Electronic Engineering</p>
+      </div>
+    </div>
+  </article>
+    {% endunless %}
+  {% endfor %}
+</body>
+</html>

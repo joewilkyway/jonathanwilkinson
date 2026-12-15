@@ -126,8 +126,8 @@ images you have permission to share. Platforms may crop images or cache old
 previews; after publishing, check a URL with
 [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
 
-For an optional local check of the generated images, install Node.js 22, then
-run:
+For an optional local check of the generated images, complete the local Ruby
+setup below and install Node.js 22, then run:
 
 ```sh
 npm ci
@@ -279,13 +279,19 @@ system fonts if the fonts are unavailable.
 
 ## Publishing
 
-In the repository's **Settings > Pages**, choose **Deploy from a branch**,
-then select `main` and `/ (root)`. Jekyll must process the files, so opening
-`index.html` directly in a browser does not produce the finished site.
+In the repository's **Settings > Pages**, choose **GitHub Actions** as the
+source, as described in the setup above. Jekyll must process the files, so
+opening `index.html` directly in a browser does not produce the finished site.
 
 ## Preview locally
 
-Install Ruby and Bundler, then from the repository root run:
+Install Ruby, then install Bundler 2.4.22:
+
+```sh
+gem install --user-install bundler -v 2.4.22 --no-document
+```
+
+Then install the site's gems and start the preview:
 
 ```sh
 BUNDLE_PATH=vendor/bundle bundle install

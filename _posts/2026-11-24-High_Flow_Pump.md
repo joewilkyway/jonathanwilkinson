@@ -2,13 +2,15 @@
 layout: post
 title: "High-Flow-Controlled Pump"
 featured: true
-description: "Uilising a MEMS flow meter and a Feed-Forward PID loop."
-image: /images/project.jpg
+description: "Using a MEMS flow meter and a feed-forward PID loop."
+image: /images/High_Flow_Pump.JPEG
 tags: [Electronics, Prototyping]
 ---
 
-Write your introduction here.
+This project combines a MEMS flow meter with a feed-forward PID loop for high-flow pump control.
 
-## What I made
+## Control approach
 
-Describe your project here.
+The flow meter and control loop are the core of the pump's flow-control system.
+
+![High-flow-controlled pump](../images/High_Flow_Pump.JPEG)

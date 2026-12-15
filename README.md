@@ -98,10 +98,9 @@ All repository files and posts are public. Do not upload anything private.
   `slightly-textured-wallpaper-pattern.jpg` and tiled across the notebook page,
   project cards, and portrait frame. Its low-opacity detail is baked into the
   image; `background-size` controls the texture scale without changing the ruling.
-- To add your portrait, upload a square photo to `images`, then replace
-  `/images/portrait-placeholder.svg` in `index.html` with its path (for example
-  `/images/me.jpg`). Update the image's `alt` text and the caption below it too.
-  The frame, shadow and corner tape are applied automatically.
+- The portrait currently uses `images/me.jpeg`. To change it, upload a square
+  photo to `images`, then update the image path and its `alt` text in
+  `index.html`. The frame, shadow and corner tape are applied automatically.
 - `baseurl` in `_config.yml` is set for this repository's project-site address.
   Update it if the repository is renamed or a custom domain is configured.
 

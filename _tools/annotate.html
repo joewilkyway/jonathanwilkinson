@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo annotation tool</title>
+  <link rel="stylesheet" href="../annotation-stickers.css">
+  <style>
+    body { max-width: 900px; margin: 0 auto; padding: 28px 20px; color: #292d3e; background: #f6f1e7; font: 16px/1.5 system-ui, sans-serif; }
+    h1, h2 { color: #514776; }
+    label { display: block; font-weight: 600; margin: 16px 0 5px; }
+    input, textarea, button { font: inherit; }
+    input[type="text"], input[type="number"], textarea { box-sizing: border-box; padding: 8px; border: 1px solid #a69ab0; border-radius: 4px; background: #fffdf6; }
+    input[type="text"], textarea { width: 100%; }
+    button { padding: 8px 14px; border: 1px solid #514776; border-radius: 5px; color: #fff; background: #514776; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #a28ab9; outline-offset: 3px; }
+    .photo-stage { position: relative; display: inline-block; max-width: 100%; cursor: crosshair; }
+    .photo-stage[hidden] { display: none; }
+    .photo-stage img { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; }
+    .marker { position: absolute; display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; transform: translate(-50%, -50%); pointer-events: none; }
+    .note { margin: 16px 0; padding: 14px; background: #fffdf6; border: 1px solid #d5cec2; }
+    .coordinates { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .coordinates input { width: 100px; }
+    .coordinates label { margin-top: 8px; }
+    textarea { min-height: 180px; font-family: monospace; }
+    #status { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>Photo annotation tool</h1>
+  <p>Choose a photo, then click it to add numbered notes. The photo stays on your computer.</p>
+
+  <label for="photo">1. Choose a photo</label>
+  <input id="photo" type="file" accept="image/*">
+  <p>Put the same photo in your site's <code>images</code> folder before publishing.</p>
+
+  <label for="description">2. Describe the photo for readers who cannot see it</label>
+  <input id="description" type="text" placeholder="For example: Side view of the pump">
+
+  <h2>3. Add notes</h2>
+  <p>Click the photo to place a marker. Alternatively, add one at the centre and adjust its X and Y coordinates below.</p>
+  <div id="stage" class="photo-stage" hidden>
+    <img id="preview" alt="Photo to annotate">
+  </div>
+  <p><button id="add" type="button" disabled>Add marker at centre</button></p>
+  <div id="notes"></div>
+
+  <h2>4. Copy into your post</h2>
+  <p>Paste this into your Markdown post with a blank line before and after it. The numbered notes stay visible even without JavaScript.</p>
+  <label for="output">Generated Markdown</label>
+  <textarea id="output" readonly placeholder="Choose a photo, add a description, and write at least one note."></textarea>
+  <p><button id="copy" type="button" disabled>Copy Markdown</button></p>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <script>
+    const photoInput = document.querySelector("#photo");
+    const description = document.querySelector("#description");
+    const stage = document.querySelector("#stage");
+    const preview = document.querySelector("#preview");
+    const notesContainer = document.querySelector("#notes");
+    const output = document.querySelector("#output");
+    const copyButton = document.querySelector("#copy");
+    const status = document.querySelector("#status");
+    const addButton = document.querySelector("#add");
+    let photo = null;
+    let photoUrl = null;
+    let notes = [];
+
+    function escapeMarkdown(value) {
+      return value.trim().replace(/\s+/g, " ").replace(/[\\`*_[\]{}<>!#~]/g, "\\$&");
+    }
+
+    function imagePath(filename) {
+      return "../images/" + encodeURIComponent(filename).replace(/[!'()*]/g, character =>
+        "%" + character.charCodeAt(0).toString(16).toUpperCase());
+    }
+
+    function updateOutput() {
+      const valid = photo && description.value.trim() && notes.length &&
+        notes.every(note => note.text.trim() && note.x !== "" && note.y !== "" &&
+          Number(note.x) >= 0 && Number(note.x) <= 100 && Number(note.y) >= 0 && Number(note.y) <= 100);
+      copyButton.disabled = !valid;
+      if (!valid) {
+        output.value = "";
+        output.placeholder = "Choose a photo, add its description and at least one note, and keep coordinates between 0 and 100.";
+        return;
+      }
+      const lines = [`![${escapeMarkdown(description.value)}](${imagePath(photo.name)}){: .annotated-photo}`, ""];
+      notes.forEach((note, index) => {
+        lines.push(`${index + 1}. {: data-x="${Number(note.x)}" data-y="${Number(note.y)}"} ${escapeMarkdown(note.text)}`);
+      });
+      lines.push("{: .photo-notes}");
+      output.value = lines.join("\n");
+    }
+
+    function updateMarkers() {
+      stage.querySelectorAll(".marker").forEach(marker => marker.remove());
+      notes.forEach((note, index) => {
+        if (note.x === "" || note.y === "" || Number(note.x) < 0 || Number(note.x) > 100 ||
+            Number(note.y) < 0 || Number(note.y) > 100) return;
+        const marker = document.createElement("span");
+        marker.className = "marker annotation-sticker";
+        marker.setAttribute("aria-hidden", "true");
+        marker.textContent = String(index + 1);
+        marker.style.left = `clamp(16px, ${Number(note.x)}%, calc(100% - 16px))`;
+        marker.style.top = `clamp(16px, ${Number(note.y)}%, calc(100% - 16px))`;
+        stage.appendChild(marker);
+      });
+    }
+
+    function renderNotes() {
+      notesContainer.replaceChildren();
+      notes.forEach((note, index) => {
+        const card = document.createElement("div");
+        card.className = "note";
+        const label = document.createElement("label");
+        label.htmlFor = `note-${index}`;
+        label.textContent = `Note ${index + 1}`;
+        const text = document.createElement("input");
+        text.type = "text";
+        text.id = label.htmlFor;
+        text.value = note.text;
+        text.placeholder = "What should readers notice?";
+        text.addEventListener("input", () => { note.text = text.value; updateOutput(); });
+        const coordinates = document.createElement("div");
+        coordinates.className = "coordinates";
+        ["x", "y"].forEach(axis => {
+          const field = document.createElement("div");
+          const fieldLabel = document.createElement("label");
+          fieldLabel.htmlFor = `${axis}-${index}`;
+          fieldLabel.textContent = `${axis.toUpperCase()} (%)`;
+          const input = document.createElement("input");
+          input.type = "number";
+          input.id = fieldLabel.htmlFor;
+          input.min = "0";
+          input.max = "100";
+          input.step = "0.1";
+          input.value = note[axis];
+          input.addEventListener("input", () => {
+            note[axis] = input.value;
+            updateMarkers();
+            updateOutput();
+          });
+          field.append(fieldLabel, input);
+          coordinates.appendChild(field);
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", `Remove note ${index + 1}`);
+        remove.addEventListener("click", () => {
+          notes.splice(index, 1);
+          renderNotes();
+        });
+        coordinates.appendChild(remove);
+        card.append(label, text, coordinates);
+        notesContainer.appendChild(card);
+      });
+      updateMarkers();
+      updateOutput();
+    }
+
+    function addNote(x, y) {
+      notes.push({ x: x.toFixed(1), y: y.toFixed(1), text: "" });
+      renderNotes();
+      document.querySelector(`#note-${notes.length - 1}`).focus();
+    }
+
+    photoInput.addEventListener("change", () => {
+      const selected = photoInput.files[0];
+      if (!selected) return;
+      if (!selected.type.startsWith("image/")) {
+        status.textContent = "Please choose an image file.";
+        photoInput.value = "";
+        return;
+      }
+      if (notes.length && !confirm("Choosing another photo will remove the current markers. Continue?")) {
+        photoInput.value = "";
+        return;
+      }
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photo = selected;
+      photoUrl = URL.createObjectURL(photo);
+      preview.src = photoUrl;
+      stage.hidden = false;
+      addButton.disabled = false;
+      notes = [];
+      status.textContent = `Selected ${photo.name}.`;
+      renderNotes();
+    });
+
+    preview.addEventListener("error", () => {
+      status.textContent = "The selected image could not be displayed. Please choose another image.";
+      photo = null;
+      stage.hidden = true;
+      addButton.disabled = true;
+      notes = [];
+      renderNotes();
+    });
+    stage.addEventListener("click", event => {
+      if (!photo || !preview.naturalWidth) return;
+      const rect = preview.getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, (event.clientX - rect.left) / rect.width * 100));
+      const y = Math.max(0, Math.min(100, (event.clientY - rect.top) / rect.height * 100));
+      addNote(x, y);
+    });
+    addButton.addEventListener("click", () => addNote(50, 50));
+    description.addEventListener("input", updateOutput);
+    copyButton.addEventListener("click", async () => {
+      output.focus();
+      output.select();
+      status.textContent = "Markdown selected. If it is not copied automatically, press Command+C or Ctrl+C.";
+      try {
+        await navigator.clipboard.writeText(output.value);
+        status.textContent = "Markdown copied. Paste it into your post.";
+      } catch (error) {
+        status.textContent = "Could not copy automatically. The text is selected; copy it with Command+C or Ctrl+C.";
+      }
+    });
+  </script>
+</body>
+</html>

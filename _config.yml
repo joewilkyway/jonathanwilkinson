@@ -1,4 +1,9 @@
 title: Jonathan Wilkinson | Electronic Engineering
+description: "Jonathan Wilkinson's portfolio: electronics, embedded systems, and notes on projects along the way."
+social_image: /images/irrigation_on_bench.JPEG
 baseurl: /jonathanwilkinson
 url: https://joewilkyway.github.io
 permalink: /posts/:year-:month-:day-:title.html
+markdown: kramdown
+kramdown:
+  input: GFM

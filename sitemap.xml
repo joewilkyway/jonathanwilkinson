@@ -1,0 +1,21 @@
+---
+layout: null
+sitemap: false
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {% for item in site.pages %}
+    {% assign extension = item.url | slice: -5, 5 %}
+    {% assign last_character = item.url | slice: -1, 1 %}
+    {% if item.sitemap != false and item.published != false %}
+      {% if extension == ".html" or last_character == "/" %}
+  <url><loc>{{ item.url | absolute_url | xml_escape }}</loc></url>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% for item in site.posts %}
+    {% if item.published != false %}
+  <url><loc>{{ item.url | absolute_url | xml_escape }}</loc></url>
+    {% endif %}
+  {% endfor %}
+</urlset>

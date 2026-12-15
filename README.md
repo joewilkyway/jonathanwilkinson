@@ -54,6 +54,10 @@ from the `images` folder, and `tags:` adds labels below the description. If you
 omit `image:`, the tile uses a built-in illustration instead. These fields can be
 added to existing posts too, between the `---` lines at the top.
 
+The Journals page has a search box for post titles, descriptions, tags and body
+text. Search runs in the reader's browser; nothing is sent to a search service.
+Without JavaScript, the search box is hidden and all journals remain available.
+
 The taped journal spotlight at the top of the homepage picks from **all published
 posts** at random on each page load, independently of `featured`. It uses the
 same image and description fields as the tiles. The same post can be picked
@@ -70,12 +74,145 @@ Ordinary Markdown gets the notebook styling automatically:
 
 - Start a paragraph with `>` for a highlighted note.
 - Use backticks for `inline code`, or wrap multiple lines in triple backticks for
-  a code block.
+  a code block. On narrow screens, long code lines wrap visually; copying keeps
+  the original line breaks.
 - Use `-` or `1.` for lists, `---` on its own line for a hand-drawn divider,
   and Markdown tables for measurements.
 - Add images using the format below; they get a paper frame automatically.
 
 The GitHub editor's preview may look different from the published site.
+
+### Image sizing and navigation
+
+Images are responsive by default. GitHub Pages uses Kramdown, which supports
+image attributes and CSS classes after a Markdown image:
+
+```markdown
+![A small centered image](../images/project.jpg){: width="320" .post-image-center}
+```
+
+Available classes are `.post-image-small`, `.post-image-medium`,
+`.post-image-wide`, `.post-image-center`, `.post-image-left`, and
+`.post-image-right`. A table of contents can link to headings with fragments
+such as `[The results](#the-results)`. Keep those fragments in sync if you
+rename a heading. See the unpublished formatting test post for examples.
+
+GitHub Pages does not render math expressions automatically. Posts that need
+math can set `math: true` in their front matter to load MathJax.
+
+### Search and sharing previews
+
+The homepage, Journals page and posts include search descriptions and social
+sharing metadata. A post uses its `description:` and `image:` for its preview.
+If there is no description, its opening excerpt is used; if there is no image,
+the site-wide image in `_config.yml` is used. To choose a different image just
+for sharing, add `social_image: /images/my-share-image.jpg` to the post's front
+matter. Change `social_image:` in `_config.yml` to replace the site-wide image.
+Use a public image you have permission to share. Sharing platforms may crop
+images or cache old previews; after publishing, check a URL with
+[LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/).
+
+The site also generates `sitemap.xml` from published pages and posts. To connect
+it to Google Search Console after publishing:
+
+1. Open [Google Search Console](https://search.google.com/search-console/) and
+   add a **URL-prefix** property for
+   `https://joewilkyway.github.io/jonathanwilkinson/`.
+2. Choose HTML file verification, download the file Google provides, and add it
+   unchanged to the repository root. Commit and publish it, then use Google's
+   **Verify** button. Keep the file in place to maintain verification.
+3. In Search Console's **Sitemaps** section, submit `sitemap.xml`.
+
+Verification requires access to your Google account and cannot be completed by
+the site itself. Google decides whether and when to index pages; a sitemap does
+not guarantee indexing or a particular search-result description.
+
+### Show a UI screenshot
+
+Put `{: .ui-screenshot}` immediately after an image to give it a browser-style
+frame instead of the photo frame:
+
+```markdown
+![Describe what the interface shows](../images/screenshot.png)
+{: .ui-screenshot}
+```
+
+The frame scales to the post width without cropping. For a smaller frame, use
+`{: .ui-screenshot .ui-screenshot-medium}` instead. To let readers open the
+original image at full size, wrap the image in a Markdown link:
+
+```markdown
+[![Describe what the interface shows](../images/screenshot.png)](../images/screenshot.png){: aria-label="Open the full-size interface screenshot"}
+{: .ui-screenshot}
+```
+
+Replace both image paths and the descriptions. The browser bar is decorative,
+not an interactive interface. The formatting test post includes an example;
+GitHub's Markdown preview will not show the finished frame.
+
+### Optional notebook animations
+
+The formatting test post demonstrates four optional effects. Put the
+appropriate line immediately after a Markdown element:
+
+~~~markdown
+## An underlined heading
+{: .pencil-underline}
+
+![A photo](../images/project.jpg)
+{: .taped-photo}
+
+```python
+print("hello")
+```
+{: .typing-code}
+
+> A note on the project.
+{: .taped-note}
+~~~
+
+The photo and tape settle, the underline draws in, and code brightens one
+character at a time as each item enters view. Code remains visible and
+selectable throughout. Scroll away and back to replay an effect. Animations are
+disabled for reduced-motion preferences; without JavaScript or
+IntersectionObserver, decorations remain static. For long code blocks, the
+typing effect covers the first 1,000 non-space characters. Browsers without
+grapheme segmentation leave non-ASCII code static so its characters stay intact.
+
+### Make an image collage
+
+Copy the contents of `_includes/collage-example.md` into a post, with a blank
+line before and after the list. Replace the image paths and descriptions, edit
+or remove the captions, and update the `aria-label` to describe the group.
+Copy or remove list items to add or remove photos. Keep captions indented and
+leave a blank line before each caption and between list items.
+
+Photos resize and rearrange to fit the available space without cropping.
+Add `{: .collage-wide}` after an item's `*` to make it span the full collage
+width, or remove it to let the image sit alongside others. Keep the final
+`{: .post-collage ...}` line immediately after the list: it applies the collage
+styling. These attributes are Kramdown extensions, so GitHub's Markdown preview
+may not show the finished layout. The unpublished formatting test post shows an
+example.
+
+### Annotate a photo
+
+On a Mac, open the local tool from the repository root with:
+
+```sh
+open _tools/annotate.html
+```
+
+Choose a photo, enter a description, and click the photo to add numbered notes.
+You can edit or remove notes and adjust their positions with the X and Y fields.
+Use **Add marker at centre** if you prefer not to click the image. Copy the
+generated Markdown into a post, with a blank line before and after it.
+
+The tool runs locally and does not upload the photo. Put the same file in
+`images` before publishing. Numbered links appear over the photo and lead to
+the notes, which remain visible even if JavaScript is disabled. See the
+unpublished formatting test post for an example. The attribute syntax is a
+Kramdown extension, so GitHub's Markdown preview will look different.
 
 ## Add a photo to a post
 
@@ -84,6 +221,11 @@ The GitHub editor's preview may look different from the published site.
    simple filename without spaces, such as `project.jpg`.
 3. In the post, add `![Description of the photo](../images/project.jpg)`,
    replacing the description and filename. Filenames are case-sensitive.
+
+Images are limited to standard dynamic range in browsers that support the CSS
+`dynamic-range-limit` property. Browsers without support may still display HDR
+images brightly; export photos as SDR before uploading if consistent brightness
+across browsers is important.
 
 All repository files and posts are public. Do not upload anything private.
 
@@ -112,3 +254,19 @@ system fonts if the fonts are unavailable.
 In the repository's **Settings > Pages**, choose **Deploy from a branch**,
 then select `main` and `/ (root)`. Jekyll must process the files, so opening
 `index.html` directly in a browser does not produce the finished site.
+
+## Preview locally
+
+Install Ruby and Bundler, then from the repository root run:
+
+```sh
+BUNDLE_PATH=vendor/bundle bundle install
+BUNDLE_PATH=vendor/bundle bundle exec jekyll serve --baseurl "" --unpublished --livereload
+```
+
+Open `http://localhost:4000`. Jekyll rebuilds the site and refreshes the browser
+when files change; `--unpublished` includes the formatting test post without
+publishing it to GitHub Pages. `Gemfile` pins Jekyll and its GFM parser to the
+versions used by GitHub Pages, without installing the full set of Pages plugins.
+The gems are installed under the ignored `vendor/` folder, not into the system
+Ruby.

@@ -201,7 +201,9 @@ print("hello")
 
 The photo and tape settle, the underline draws in, and code brightens one
 character at a time as each item enters view. Code remains visible and
-selectable throughout. Scroll away and back to replay an effect. Animations are
+selectable throughout. Leave a blank line before a taped photo so the tape
+attaches to the photo rather than the preceding paragraph. Scroll away and
+back to replay an effect. Animations are
 disabled for reduced-motion preferences; without JavaScript or
 IntersectionObserver, decorations remain static. For long code blocks, the
 typing effect covers the first 1,000 non-space characters. Browsers without
@@ -213,7 +215,8 @@ Copy the contents of `_includes/collage-example.md` into a post, with a blank
 line before and after the list. Replace the image paths and descriptions, edit
 or remove the captions, and update the `aria-label` to describe the group.
 Copy or remove list items to add or remove photos. Keep captions indented and
-leave a blank line before each caption and between list items.
+leave a blank line before each caption and between list items, but not between
+the final item or caption and the attribute line.
 
 Photos resize and rearrange to fit the available space without cropping.
 Add `{: .collage-wide}` after an item's `*` to make it span the full collage
@@ -222,6 +225,36 @@ width, or remove it to let the image sit alongside others. Keep the final
 styling. These attributes are Kramdown extensions, so GitHub's Markdown preview
 may not show the finished layout. The unpublished formatting test post shows an
 example.
+
+### Make a photo carousel
+
+Paste this into a post, leaving a blank line before and after the list:
+
+```markdown
+* ![Side view of a mini pump](../images/mini_pump_side.JPEG)
+
+  The pump from the side
+
+* ![Inside the mini pump](../images/inside_mini_pump.JPEG)
+
+  A look inside
+
+* ![The mini pump in action](../images/mini_pump_in_action.JPEG)
+
+  The pump in action
+{: .photo-carousel aria-label="Mini pump photographs"}
+```
+
+Replace the image paths, descriptions and captions with your own, and change
+the `aria-label` to describe the collection. Add or remove list items as needed;
+keep captions indented and leave a blank line before each caption and between
+items. Keep the final attribute line directly after the list.
+
+Readers can use the sticker arrows to move between photos; the carousel wraps
+around and never advances on its own. Images keep their proportions and are not
+cropped. If JavaScript is unavailable, all photos and captions are shown. A
+single photo is shown without arrows. GitHub's Markdown preview may look
+different; see the unpublished formatting test post in the local preview.
 
 ### Annotate a photo
 

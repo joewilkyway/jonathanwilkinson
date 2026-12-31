@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">104-line gas multiplexer control and gas flow</title>
+  <desc id="description">The touchscreen creates a sequence and sends it over UART to the control Pi. The control Pi writes one active bit to the shift-register chain, switching the selected 3-way solenoid toward the analyser while the remaining lines continue to the pull-through manifold.</desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#31566f"/>
+    </marker>
+    <style>
+      .box { fill:#fff; stroke:#31566f; stroke-width:3; }
+      .group { fill:#edf3f5; stroke:#31566f; stroke-width:2; }
+      .active { fill:#dceef7; stroke:#31566f; stroke-width:3; }
+      .flow { fill:none; stroke:#31566f; stroke-width:4; marker-end:url(#arrow); }
+      .inactive { fill:none; stroke:#7a8d97; stroke-width:3; marker-end:url(#arrow); }
+      .selected { fill:none; stroke:#1476a2; stroke-width:5; marker-end:url(#arrow); }
+      .title { fill:#233944; font-family:Arial, sans-serif; font-size:24px; font-weight:700; }
+      .heading { fill:#233944; font-family:Arial, sans-serif; font-size:20px; font-weight:700; }
+      .text { fill:#233944; font-family:Arial, sans-serif; font-size:17px; }
+      .small { fill:#233944; font-family:Arial, sans-serif; font-size:15px; }
+      .mono { fill:#233944; font-family:Courier, monospace; font-size:16px; font-weight:700; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f7f4ec"/>
+
+  <!-- Control section -->
+  <text x="600" y="38" text-anchor="middle" class="title">Control system</text>
+
+  <rect x="40" y="70" width="230" height="205" rx="12" class="box"/>
+  <text x="155" y="110" text-anchor="middle" class="heading">Touchscreen Pi</text>
+  <text x="155" y="150" text-anchor="middle" class="text">Select gas lines</text>
+  <text x="155" y="180" text-anchor="middle" class="text">Set switching interval</text>
+  <text x="155" y="210" text-anchor="middle" class="text">Start / pause / stop</text>
+  <text x="155" y="240" text-anchor="middle" class="text">Display status</text>
+
+  <path d="M270 172 H330" class="flow"/>
+  <text x="300" y="155" text-anchor="middle" class="small">UART</text>
+
+  <rect x="330" y="70" width="260" height="205" rx="12" class="box"/>
+  <text x="460" y="110" text-anchor="middle" class="heading">Main control Pi</text>
+
+  <rect x="355" y="130" width="210" height="48" rx="8" class="group"/>
+  <text x="460" y="160" text-anchor="middle" class="text">Command / sequence</text>
+
+  <rect x="355" y="194" width="210" height="48" rx="8" class="group"/>
+  <text x="460" y="224" text-anchor="middle" class="text">Solenoid position lookup</text>
+
+  <path d="M590 172 H650" class="flow"/>
+
+  <rect x="650" y="70" width="510" height="205" rx="12" class="box"/>
+  <text x="905" y="110" text-anchor="middle" class="heading">Continuous shift-register chain</text>
+
+  <text x="905" y="148" text-anchor="middle" class="text">One output bit equals one solenoid position</text>
+
+  <g transform="translate(700 170)">
+    <rect x="0" y="0" width="410" height="58" rx="8" class="group"/>
+    <rect x="8" y="8" width="46" height="42" rx="5" class="active"/>
+    <text x="31" y="35" text-anchor="middle" class="mono">1</text>
+    <rect x="62" y="8" width="46" height="42" rx="5" class="group"/>
+    <text x="85" y="35" text-anchor="middle" class="mono">0</text>
+    <rect x="116" y="8" width="46" height="42" rx="5" class="group"/>
+    <text x="139" y="35" text-anchor="middle" class="mono">0</text>
+    <text x="172" y="35" text-anchor="middle" class="mono">...</text>
+    <rect x="202" y="8" width="46" height="42" rx="5" class="group"/>
+    <text x="225" y="35" text-anchor="middle" class="mono">0</text>
+    <rect x="256" y="8" width="46" height="42" rx="5" class="group"/>
+    <text x="279" y="35" text-anchor="middle" class="mono">0</text>
+    <rect x="310" y="8" width="46" height="42" rx="5" class="group"/>
+    <text x="333" y="35" text-anchor="middle" class="mono">0</text>
+  </g>
+
+  <text x="905" y="258" text-anchor="middle" class="small">The bit pattern drives the 104 solenoid MOSFET channels</text>
+
+  <!-- Pneumatic section -->
+  <line x1="40" y1="310" x2="1160" y2="310" stroke="#a9b0ae" stroke-width="2"/>
+  <text x="600" y="345" text-anchor="middle" class="title">Gas routing</text>
+
+  <rect x="40" y="375" width="230" height="220" rx="12" class="box"/>
+  <text x="155" y="415" text-anchor="middle" class="heading">104 gas lines</text>
+
+  <g transform="translate(70 445)">
+    <rect x="0" y="0" width="170" height="42" rx="7" class="group"/>
+    <text x="85" y="27" text-anchor="middle" class="text">Gas line 1</text>
+    <rect x="0" y="58" width="170" height="42" rx="7" class="group"/>
+    <text x="85" y="85" text-anchor="middle" class="text">Gas line 69</text>
+    <rect x="0" y="116" width="170" height="42" rx="7" class="group"/>
+    <text x="85" y="143" text-anchor="middle" class="text">Gas line 104</text>
+  </g>
+
+  <path d="M240 466 H330" class="inactive"/>
+  <path d="M240 524 H330" class="selected"/>
+  <path d="M240 582 H330" class="inactive"/>
+
+  <rect x="330" y="375" width="230" height="220" rx="12" class="box"/>
+  <text x="445" y="415" text-anchor="middle" class="heading">3-way solenoid valves</text>
+  <text x="445" y="452" text-anchor="middle" class="text">One valve per gas line</text>
+
+  <g transform="translate(365 490)">
+    <circle cx="25" cy="25" r="22" fill="#fff" stroke="#31566f" stroke-width="3"/>
+    <text x="25" y="31" text-anchor="middle" class="small">1</text>
+    <circle cx="80" cy="25" r="22" fill="#dceef7" stroke="#1476a2" stroke-width="4"/>
+    <text x="80" y="31" text-anchor="middle" class="small">69</text>
+    <circle cx="135" cy="25" r="22" fill="#fff" stroke="#31566f" stroke-width="3"/>
+    <text x="135" y="31" text-anchor="middle" class="small">104</text>
+  </g>
+  <text x="445" y="570" text-anchor="middle" class="small">Only line 69 is selected here</text>
+
+  <!-- Split routes -->
+  <path d="M560 524 H650 V430 H760" class="selected"/>
+  <text x="650" y="405" text-anchor="middle" class="small">Selected route</text>
+
+  <path d="M560 466 H650 V650 H710" class="inactive"/>
+  <path d="M560 582 H650 V650 H710" class="inactive"/>
+  <text x="635" y="615" text-anchor="middle" class="small">Inactive lines</text>
+
+  <rect x="760" y="375" width="180" height="110" rx="12" class="active"/>
+  <text x="850" y="415" text-anchor="middle" class="heading">Outlet</text>
+  <text x="850" y="450" text-anchor="middle" class="text">Selected gas line</text>
+
+  <rect x="710" y="595" width="230" height="110" rx="12" class="box"/>
+  <text x="825" y="635" text-anchor="middle" class="heading">Pull-through</text>
+  <text x="825" y="663" text-anchor="middle" class="heading">manifold</text>
+  <text x="825" y="690" text-anchor="middle" class="text">Other gas lines</text>
+
+  <path d="M940 430 H1020" class="selected"/>
+  <rect x="1020" y="375" width="140" height="110" rx="12" class="box"/>
+  <text x="1090" y="418" text-anchor="middle" class="heading">Analyser</text>
+  <text x="1090" y="450" text-anchor="middle" class="text">Line 69</text>
+</svg>

@@ -23,6 +23,7 @@ optional animations. Scroll away from an example and back to replay it.
 > - [Images: sizing and alignment](#images-sizing-and-alignment)
 > - [UI screenshots](#ui-screenshots)
 > - [Image collage](#image-collage)
+> - [Photo carousel](#photo-carousel)
 > - [Annotated photo](#annotated-photo)
 > - [Links, notes, and footnotes](#links-notes-and-footnotes)
 > - [Horizontal rule](#horizontal-rule)
@@ -177,6 +178,24 @@ descriptions, and captions with your own.
 
   The pump in action
 {: .post-collage aria-label="Mini pump photographs"}
+
+## Photo carousel {#photo-carousel}
+
+Use the sticker arrows to browse these photographs. Their captions change with
+them, and without JavaScript all the photos remain visible.
+
+* ![Side view of a mini pump](../images/mini_pump_side.JPEG)
+
+  The pump from the side
+
+* ![Inside the mini pump](../images/inside_mini_pump.JPEG)
+
+  A look inside
+
+* ![The mini pump in action](../images/mini_pump_in_action.JPEG)
+
+  The pump in action
+{: .photo-carousel aria-label="Mini pump photographs"}
 
 ## Annotated photo {#annotated-photo}
 
